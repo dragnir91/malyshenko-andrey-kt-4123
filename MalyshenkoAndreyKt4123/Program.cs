@@ -4,6 +4,7 @@ using NLog.Web;
 using Microsoft.EntityFrameworkCore;
 using MalyshenkoAndreyKt4123.Data;
 using MalyshenkoAndreyKt4123.Services;
+using MalyshenkoAndreyKt4123.Middlewares;
 
 var logger = LogManager.GetCurrentClassLogger();
 try
@@ -21,10 +22,14 @@ try
     builder.Services.AddSwaggerGen();
 
     var app = builder.Build();
+    app.UseMiddleware<ExceptionHandlerMiddleware>();
     if (app.Environment.IsDevelopment())
     {
         app.UseSwagger();
         app.UseSwaggerUI();
+        app.MapGet("/diagnostics/error", () =>
+            Task.FromException<IResult>(new InvalidOperationException("Test exception for lab 5.")))
+            .WithName("TestException");
     }
 
     app.UseAuthorization();

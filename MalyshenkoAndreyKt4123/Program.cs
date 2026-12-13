@@ -3,6 +3,7 @@ using NLog.Extensions.Logging;
 using NLog.Web;
 using Microsoft.EntityFrameworkCore;
 using MalyshenkoAndreyKt4123.Data;
+using MalyshenkoAndreyKt4123.Services;
 
 var logger = LogManager.GetCurrentClassLogger();
 try
@@ -15,6 +16,7 @@ try
     builder.Services.AddControllers();
     builder.Services.AddDbContext<StudentDbContext>(options =>
         options.UseNpgsql(builder.Configuration.GetConnectionString("StudentDb")));
+    builder.Services.AddStudentServices();
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 

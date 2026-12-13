@@ -45,3 +45,9 @@ dotnet ef database update --project MalyshenkoAndreyKt4123 -- --environment Deve
 ## Лабораторная №5
 
 `ExceptionHandlerMiddleware` перехватывает необработанные исключения, записывает исключение в NLog и возвращает JSON с полями succeeded, message, errors и data, HTTP 500. В Development добавлен тестовый GET /diagnostics/error: вызовите его через Swagger и проверьте JSON и файл logs/logfile-<дата>.log рядом с исполняемым файлом. В Production технические детали ошибки скрыты и тестовый endpoint не регистрируется.
+
+## Лабораторная №6
+
+Проект MalyshenkoAndreyKt4123.Tests использует xUnit. Модульные тесты проверяют формат названия группы и обработчик исключений; интеграционные — фильтрацию, логическое удаление, оценки и зачёты на отдельных базах EF Core InMemory. PostgreSQL для выполнения тестов не требуется.
+
+В Visual Studio откройте Test → Test Explorer и выберите Run All Tests. В CLI: `dotnet test MalyshenkoAndreyKt4123.sln`.

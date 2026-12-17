@@ -21,49 +21,13 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Credit", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AcademicYear")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("DisciplineId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("Passed")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("StudentId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DisciplineId");
-
-                    b.HasIndex("StudentId", "DisciplineId", "AcademicYear")
-                        .IsUnique();
-
-                    b.ToTable("Credits", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Credits_AcademicYear", "\"AcademicYear\" BETWEEN 1900 AND 2200");
-                        });
-                });
-
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Discipline", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("DisciplineId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Direction")
-                        .HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("DisciplineId"));
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -73,29 +37,18 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
-                    b.HasKey("Id");
+                    b.HasKey("DisciplineId");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.HasIndex("Direction", "IsDeleted");
-
-                    b.ToTable("Disciplines", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Disciplines_Direction", "\"Direction\" IN (1, 2)");
-                        });
+                    b.ToTable("Disciplines", (string)null);
                 });
 
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Grade", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("GradeId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AcademicYear")
-                        .HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("GradeId"));
 
                     b.Property<int>("DisciplineId")
                         .HasColumnType("integer");
@@ -106,65 +59,80 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
                     b.Property<int>("Value")
                         .HasColumnType("integer");
 
-                    b.HasKey("Id");
+                    b.HasKey("GradeId");
 
                     b.HasIndex("DisciplineId");
 
-                    b.HasIndex("StudentId", "DisciplineId", "AcademicYear")
-                        .IsUnique();
+                    b.HasIndex("StudentId");
 
                     b.ToTable("Grades", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Grades_AcademicYear", "\"AcademicYear\" BETWEEN 1900 AND 2200");
-
                             t.HasCheckConstraint("CK_Grades_Value", "\"Value\" BETWEEN 2 AND 5");
                         });
                 });
 
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Group", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("GroupId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("GroupId"));
 
-                    b.Property<int>("AdmissionYear")
+                    b.Property<int>("Course")
                         .HasColumnType("integer");
-
-                    b.Property<string>("GroupName")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("Specialty")
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("SpecialityId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("GroupId");
+
+                    b.HasIndex("SpecialityId");
+
+                    b.ToTable("Groups", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Groups_Course", "\"Course\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Speciality", b =>
+                {
+                    b.Property<int>("SpecialityId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SpecialityId"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
-                    b.HasKey("Id");
+                    b.HasKey("SpecialityId");
 
-                    b.HasIndex("GroupName")
-                        .IsUnique();
-
-                    b.HasIndex("Specialty", "AdmissionYear", "IsDeleted");
-
-                    b.ToTable("Groups", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Groups_AdmissionYear", "\"AdmissionYear\" BETWEEN 1900 AND 2200");
-                        });
+                    b.ToTable("Specialitys", (string)null);
                 });
 
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Student", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("StudentId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("StudentId"));
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -182,36 +150,11 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
-                    b.Property<string>("MiddleName")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
-
-                    b.HasKey("Id");
+                    b.HasKey("StudentId");
 
                     b.HasIndex("GroupId");
 
-                    b.HasIndex("LastName", "FirstName");
-
                     b.ToTable("Students", (string)null);
-                });
-
-            modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Credit", b =>
-                {
-                    b.HasOne("MalyshenkoAndreyKt4123.Data.Models.Discipline", "Discipline")
-                        .WithMany("Credits")
-                        .HasForeignKey("DisciplineId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MalyshenkoAndreyKt4123.Data.Models.Student", "Student")
-                        .WithMany("Credits")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Discipline");
-
-                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Grade", b =>
@@ -219,7 +162,7 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
                     b.HasOne("MalyshenkoAndreyKt4123.Data.Models.Discipline", "Discipline")
                         .WithMany("Grades")
                         .HasForeignKey("DisciplineId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("MalyshenkoAndreyKt4123.Data.Models.Student", "Student")
@@ -231,6 +174,17 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
                     b.Navigation("Discipline");
 
                     b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Group", b =>
+                {
+                    b.HasOne("MalyshenkoAndreyKt4123.Data.Models.Speciality", "Speciality")
+                        .WithMany("Groups")
+                        .HasForeignKey("SpecialityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Speciality");
                 });
 
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Student", b =>
@@ -246,8 +200,6 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
 
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Discipline", b =>
                 {
-                    b.Navigation("Credits");
-
                     b.Navigation("Grades");
                 });
 
@@ -256,10 +208,13 @@ namespace MalyshenkoAndreyKt4123.Data.Migrations
                     b.Navigation("Students");
                 });
 
+            modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Speciality", b =>
+                {
+                    b.Navigation("Groups");
+                });
+
             modelBuilder.Entity("MalyshenkoAndreyKt4123.Data.Models.Student", b =>
                 {
-                    b.Navigation("Credits");
-
                     b.Navigation("Grades");
                 });
 #pragma warning restore 612, 618

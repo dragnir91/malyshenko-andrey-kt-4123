@@ -5,11 +5,11 @@ namespace MalyshenkoAndreyKt4123.Data;
 
 public class StudentDbContext(DbContextOptions<StudentDbContext> options) : DbContext(options)
 {
+    public DbSet<Speciality> Specialitys => Set<Speciality>();
     public DbSet<Group> Groups => Set<Group>();
     public DbSet<Student> Students => Set<Student>();
-    public DbSet<Discipline> Disciplines => Set<Discipline>();
     public DbSet<Grade> Grades => Set<Grade>();
-    public DbSet<Credit> Credits => Set<Credit>();
+    public DbSet<Discipline> Disciplines => Set<Discipline>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

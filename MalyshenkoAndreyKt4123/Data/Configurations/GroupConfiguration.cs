@@ -8,11 +8,9 @@ public class GroupConfiguration : IEntityTypeConfiguration<Group>
 {
     public void Configure(EntityTypeBuilder<Group> b)
     {
-        b.ToTable("Groups", t => t.HasCheckConstraint("CK_Groups_AdmissionYear", "\"AdmissionYear\" BETWEEN 1900 AND 2200"));
-        b.HasKey(x => x.Id);
-        b.Property(x => x.GroupName).RequiredText(30);
-        b.Property(x => x.Specialty).RequiredText();
-        b.HasIndex(x => x.GroupName).IsUnique();
-        b.HasIndex(x => new { x.Specialty, x.AdmissionYear, x.IsDeleted });
+        b.ToTable("Groups", t => t.HasCheckConstraint("CK_Groups_Course", "\"Course\" > 0"));
+        b.HasKey(x => x.GroupId);
+        b.Property(x => x.Name).RequiredText(30);
+        b.HasOne(x => x.Speciality).WithMany(x => x.Groups).HasForeignKey(x => x.SpecialityId).OnDelete(DeleteBehavior.Restrict);
     }
 }

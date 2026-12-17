@@ -14,7 +14,7 @@ try
 
     builder.Services.AddControllers();
     builder.Services.AddDbContext<StudentDbContext>(options =>
-        options.UseNpgsql(builder.Configuration.GetConnectionString("StudentDb")));
+        options.UseNpgsql(builder.Configuration.GetConnectionString("StudentDbV15")));
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 

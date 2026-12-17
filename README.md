@@ -1,13 +1,13 @@
 # Проектный практикум КТ-41-23
 
-Вариант: учёт студентов и их успеваемость. ASP.NET Core Web API, .NET 10, PostgreSQL, EF Core.
+Вариант №15: учёт студентов и их успеваемость по заданной схеме. ASP.NET Core Web API, .NET 10, PostgreSQL, EF Core.
 
 ## Лабораторная №3
 
 Установите PostgreSQL и укажите строку подключения к собственной учебной БД в пользовательских секретах (не добавляйте реальный пароль в Git):
 
 ```sh
-dotnet user-secrets set "ConnectionStrings:StudentDb" "Host=localhost;Port=5432;Database=kt4123_students;Username=postgres;Password=<ваш пароль>" --project MalyshenkoAndreyKt4123
+dotnet user-secrets set "ConnectionStrings:StudentDbV15" "Host=localhost;Port=5432;Database=kt4123_students_v15;Username=postgres;Password=<ваш пароль>" --project MalyshenkoAndreyKt4123
 ```
 
 В Visual Studio выберите проект MalyshenkoAndreyKt4123 в консоли диспетчера пакетов и выполните `Update-Database`. В CLI при установленном `dotnet-ef` версии 10.0.16:
@@ -16,6 +16,16 @@ dotnet user-secrets set "ConnectionStrings:StudentDb" "Host=localhost;Port=5432;
 dotnet ef database update --project MalyshenkoAndreyKt4123 -- --environment Development
 ```
 
-Миграция CreateDatabase создаёт Groups, Students, Disciplines, Grades, Credits. Год успеваемости — календарный год начала учебного года, оценка — целое число от 2 до 5. У групп, студентов и дисциплин есть признак логического удаления; связи и ограничения настроены отдельными классами Fluent API.
+Миграция CreateDatabase создаёт ровно пять предметных таблиц:
+
+| Таблица | Поля |
+| --- | --- |
+| Specialitys | SpecialityId, Title, Code |
+| Groups | GroupId, Name, Course, SpecialityId, IsDeleted |
+| Students | StudentId, FirstName, LastName, GroupId, IsDeleted |
+| Grades | GradeId, Value, StudentId, DisciplineId |
+| Disciplines | DisciplineId, Name, IsDeleted |
+
+Внешние ключи: Groups.SpecialityId → Specialitys.SpecialityId; Students.GroupId → Groups.GroupId; Grades.StudentId → Students.StudentId; Grades.DisciplineId → Disciplines.DisciplineId. Course — положительный номер курса; Value — оценка от 2 до 5. Новая БД kt4123_students_v15 отделена от старой учебной БД. EF Core дополнительно создаёт служебную таблицу __EFMigrationsHistory.
 
 Для проверки в DBeaver используйте те же адрес, порт и учётную запись PostgreSQL. В Swagger приложение доступно по профилю http: http://localhost:5053/swagger/index.html.

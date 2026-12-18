@@ -42,6 +42,7 @@ dotnet ef database update --project MalyshenkoAndreyKt4123 -- --environment Deve
 | POST /Specialitys, PUT /Specialitys/{id} | Создание и редактирование специальностей |
 | POST /Groups/filter | Фильтр: specialityId, course, name, isDeleted |
 | POST /Students/filter | Фильтр: groupId, groupName, fullName, isDeleted |
+| POST /Students/getGrades | Поиск по fullName: имя, фамилия или полное имя; оценки всех найденных студентов |
 | POST /Disciplines/filter | Фильтр: name, isDeleted |
 | POST /Groups, /Students, /Disciplines | Создание |
 | PUT /Groups/{id}, /Students/{id}, /Disciplines/{id} | Редактирование |
@@ -51,6 +52,7 @@ dotnet ef database update --project MalyshenkoAndreyKt4123 -- --environment Deve
 | POST /Performance/grades, PUT /Performance/grades/{id} | Добавление оценки или изменение по GradeId |
 
 Пример фильтра студентов: `{"groupName":"KT-41-23","isDeleted":false}`.
+Пример поиска оценок: `POST /Students/getGrades`, тело `{"fullName":"Петров"}`. Поиск по части имени или фамилии без учёта регистра, полное имя принимается в обоих порядках. Для каждого найденного студента возвращаются группа и массив оценок с названиями дисциплин (пустой массив, если оценок нет). Удалённые студенты, группы и дисциплины исключены. Пустая строка поиска возвращает HTTP 400; если совпадений нет, возвращается пустой список.
 Отсутствующий isDeleted означает активные записи, null — все записи, true — удалённые.
 Удаление группы помечает её студентов удалёнными, сохраняя историю. Оценки удалённых сущностей не входят в расчёты текущей успеваемости.
 

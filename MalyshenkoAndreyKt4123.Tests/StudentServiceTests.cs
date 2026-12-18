@@ -43,6 +43,66 @@ public class StudentServiceTests
     }
 
     [Fact]
+    public async Task GetGradesByNameAsync_ReturnsAllMatchesAndTheirGrades()
+    {
+        await using var ctx = NewContext();
+        var sid = await SpecialityId(ctx);
+        var group = (await new GroupService(ctx).CreateAsync(GroupData(sid, "КТ-41-23"), Ct)).Value!;
+        var students = new StudentService(ctx);
+        var first = (await students.CreateAsync(StudentData(group.GroupId, "Пётр", "Петров"), Ct)).Value!;
+        var second = (await students.CreateAsync(StudentData(group.GroupId, "Василий", "Петров"), Ct)).Value!;
+        var third = (await students.CreateAsync(StudentData(group.GroupId, "Антон", "Петров"), Ct)).Value!;
+        await students.CreateAsync(StudentData(group.GroupId, "Пётр", "Сидоров"), Ct);
+        var discipline = (await new DisciplineService(ctx).CreateAsync(new() { Name = "Математика" }, Ct)).Value!;
+        var performance = new PerformanceService(ctx);
+        await performance.SaveGradeAsync(new() { StudentId = first.StudentId, DisciplineId = discipline.DisciplineId, Value = 5 }, Ct);
+        await performance.SaveGradeAsync(new() { StudentId = first.StudentId, DisciplineId = discipline.DisciplineId, Value = 2 }, Ct);
+        await performance.SaveGradeAsync(new() { StudentId = second.StudentId, DisciplineId = discipline.DisciplineId, Value = 3 }, Ct);
+        ctx.ChangeTracker.Clear();
+
+        var result = await students.GetGradesByNameAsync("пЕТРОВ", Ct);
+        Assert.Equal(new[] { first.StudentId, second.StudentId, third.StudentId }, result.Select(x => x.StudentId));
+        Assert.Equal(new[] { 5, 2 }, result[0].Grades.Select(x => x.Value));
+        Assert.All(result[0].Grades, x => Assert.Equal("Математика", x.DisciplineName));
+        Assert.Equal(3, Assert.Single(result[1].Grades).Value);
+        Assert.Empty(result[2].Grades);
+        Assert.All(result, x => Assert.Equal(group.Name, x.GroupName));
+        Assert.Equal(2, (await students.GetGradesByNameAsync("Пётр", Ct)).Length);
+        Assert.Equal(first.StudentId, Assert.Single(await students.GetGradesByNameAsync("  пЁтр   ПЕТРОВ  ", Ct)).StudentId);
+        Assert.Equal(first.StudentId, Assert.Single(await students.GetGradesByNameAsync("Петров Пётр", Ct)).StudentId);
+        Assert.Empty(await students.GetGradesByNameAsync("Несуществующий", Ct));
+        Assert.Empty(await students.GetGradesByNameAsync("   ", Ct));
+    }
+
+    [Fact]
+    public async Task GetGradesByNameAsync_ExcludesLogicallyDeletedEntities()
+    {
+        await using var ctx = NewContext();
+        var sid = await SpecialityId(ctx);
+        var groups = new GroupService(ctx);
+        var activeGroup = (await groups.CreateAsync(GroupData(sid, "КТ-41-23"), Ct)).Value!;
+        var deletedGroup = (await groups.CreateAsync(GroupData(sid, "КТ-42-23"), Ct)).Value!;
+        var students = new StudentService(ctx);
+        var first = (await students.CreateAsync(StudentData(activeGroup.GroupId, "Иван", "Петров"), Ct)).Value!;
+        var deleted = (await students.CreateAsync(StudentData(activeGroup.GroupId, "Андрей", "Петров"), Ct)).Value!;
+        await students.CreateAsync(StudentData(deletedGroup.GroupId, "Сергей", "Петров"), Ct);
+        var disciplines = new DisciplineService(ctx);
+        var active = (await disciplines.CreateAsync(new() { Name = "Математика" }, Ct)).Value!;
+        var inactive = (await disciplines.CreateAsync(new() { Name = "История" }, Ct)).Value!;
+        var performance = new PerformanceService(ctx);
+        await performance.SaveGradeAsync(new() { StudentId = first.StudentId, DisciplineId = active.DisciplineId, Value = 5 }, Ct);
+        await performance.SaveGradeAsync(new() { StudentId = first.StudentId, DisciplineId = inactive.DisciplineId, Value = 3 }, Ct);
+        await students.DeleteAsync(deleted.StudentId, Ct);
+        await groups.DeleteAsync(deletedGroup.GroupId, Ct);
+        await disciplines.DeleteAsync(inactive.DisciplineId, Ct);
+        ctx.ChangeTracker.Clear();
+
+        var result = Assert.Single(await students.GetGradesByNameAsync("Петров", Ct));
+        Assert.Equal(first.StudentId, result.StudentId);
+        Assert.Equal(5, Assert.Single(result.Grades).Value);
+    }
+
+    [Fact]
     public async Task DeleteAsync_GroupWithStudents_DeletesStudentsLogically()
     {
         await using var ctx = NewContext();

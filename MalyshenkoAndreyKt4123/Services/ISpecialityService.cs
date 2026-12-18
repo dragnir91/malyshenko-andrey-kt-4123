@@ -35,9 +35,9 @@ public class SpecialityService(StudentDbContext db) : ISpecialityService
     private async Task<ServiceResult<SpecialityDto>> SaveAsync(Speciality entity, SpecialityInput input, bool isNew, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(input.Title) || input.Title.Length > 120 ||
-            string.IsNullOrWhiteSpace(input.Code) || input.Code.Length > 30)
+            !SpecialityCodeValidator.IsValid(input.Code))
             return ServiceResult<SpecialityDto>.Failure(400, "Invalid speciality data.");
-        var code = input.Code.Trim();
+        var code = input.Code;
         if (await db.Specialitys.AnyAsync(x => x.Code == code && x.SpecialityId != entity.SpecialityId, ct))
             return ServiceResult<SpecialityDto>.Failure(409, "Speciality code already exists.");
         entity.Title = input.Title.Trim();

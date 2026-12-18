@@ -9,6 +9,13 @@ public static class GroupNameValidator
         name is not null && System.Text.RegularExpressions.Regex.IsMatch(name, Pattern);
 }
 
+public static class SpecialityCodeValidator
+{
+    public const string Pattern = @"\A[0-9]{2}\.[0-9]{2}\.[0-9]{2}\z";
+    public static bool IsValid(string? code) =>
+        code is not null && System.Text.RegularExpressions.Regex.IsMatch(code, Pattern);
+}
+
 public class SpecialityFilter
 {
     public string? Title { get; set; }
@@ -56,7 +63,7 @@ public class SpecialityInput
 {
     [Required, StringLength(120)]
     public string Title { get; set; } = "";
-    [Required, StringLength(30)]
+    [Required, StringLength(30), RegularExpression(SpecialityCodeValidator.Pattern)]
     public string Code { get; set; } = "";
 }
 

@@ -176,6 +176,27 @@ public class StudentIntegrationTests
         Assert.Equal(input.Title, Assert.Single(await service.GetAsync(new() { Code = input.Code }, Ct)).Title);
     }
 
+    // Проверяет, что неправильный код не позволяет создать или изменить специальность в базе данных.
+    [Fact]
+    public async Task SpecialityService_InvalidCode_ReturnsBadRequest()
+    {
+        await using var ctx = NewContext();
+        var service = new SpecialityService(ctx);
+        var invalid = new SpecialityInput { Title = "Информатика", Code = "09-03-04" };
+        Assert.Equal(400, (await service.CreateAsync(invalid, Ct)).Status);
+        Assert.Empty(await ctx.Specialitys.ToArrayAsync(Ct));
+
+        var valid = new SpecialityInput { Title = "Программная инженерия", Code = "09.03.04" };
+        var created = await service.CreateAsync(valid, Ct);
+        Assert.Equal(201, created.Status);
+        Assert.Equal(400, (await service.UpdateAsync(created.Value!.SpecialityId, invalid, Ct)).Status);
+        ctx.ChangeTracker.Clear();
+
+        var saved = Assert.Single(await ctx.Specialitys.ToArrayAsync(Ct));
+        Assert.Equal(valid.Code, saved.Code);
+        Assert.Equal(valid.Title, saved.Title);
+    }
+
     // Проверяет добавление нескольких оценок, изменение выбранной оценки и правильность вычисления среднего балла.
     [Fact]
     public async Task SaveAndUpdateGradeAsync_MultipleGrades_UpdatesByIdAndCalculatesAverage()

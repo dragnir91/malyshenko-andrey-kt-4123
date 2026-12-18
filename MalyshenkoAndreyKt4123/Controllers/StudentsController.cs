@@ -12,7 +12,7 @@ public class StudentsController(IStudentService service) : ServiceControllerBase
     public Task<StudentDto[]> GetStudents(StudentFilter filter, CancellationToken ct) => service.GetStudentsByGroupAsync(filter, ct);
 
     [HttpPost("getGrades")]
-    public Task<StudentGradesDto[]> GetGrades(StudentGradesFilter filter, CancellationToken ct) =>
+    public Task<int[]> GetGrades(StudentGradesFilter filter, CancellationToken ct) =>
         service.GetGradesByNameAsync(filter.FullName, ct);
 
     [HttpPost]

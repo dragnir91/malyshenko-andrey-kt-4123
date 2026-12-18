@@ -5,6 +5,7 @@ namespace MalyshenkoAndreyKt4123.Tests;
 
 public class GroupNameTests
 {
+    // Проверяет, что названия групп с допустимым форматом принимаются.
     [Theory]
     [InlineData("KT-41-23")]
     [InlineData("КТ-41-23")]
@@ -12,6 +13,7 @@ public class GroupNameTests
     public void IsValid_ValidName_ReturnsTrue(string name) =>
         Assert.True(GroupNameValidator.IsValid(name));
 
+    // Проверяет, что пустые названия и названия с неправильным форматом отклоняются.
     [Theory]
     [InlineData(null)]
     [InlineData("")]

@@ -22,6 +22,7 @@ public class StudentServiceTests
     private static StudentInput StudentData(int groupId, string first = "Иван", string last = "Иванов") =>
         new() { GroupId = groupId, FirstName = first, LastName = last };
 
+    // Проверяет, что поиск по названию группы возвращает только её студентов, а поиск по ФИО находит нужного студента.
     [Fact]
     public async Task GetStudentsByGroupAsync_GroupName_ReturnsTwoStudents()
     {
@@ -42,6 +43,7 @@ public class StudentServiceTests
         Assert.Single(await students.GetStudentsByGroupAsync(new() { FullName = "Петрова Анна" }, Ct));
     }
 
+    // Проверяет, что по имени, фамилии или ФИО возвращаются все соответствующие оценки независимо от регистра и лишних пробелов.
     [Fact]
     public async Task GetGradesByNameAsync_ReturnsAllMatchesAndTheirGrades()
     {
@@ -70,6 +72,7 @@ public class StudentServiceTests
         Assert.Empty(await students.GetGradesByNameAsync("   ", Ct));
     }
 
+    // Проверяет, что оценки удалённых студентов, групп и дисциплин не попадают в результат поиска.
     [Fact]
     public async Task GetGradesByNameAsync_ExcludesLogicallyDeletedEntities()
     {
@@ -98,6 +101,7 @@ public class StudentServiceTests
         Assert.Equal(5, Assert.Single(await students.GetGradesByNameAsync("Петров", Ct)));
     }
 
+    // Проверяет, что при удалении группы её студенты помечаются удалёнными, но сохраняются в базе данных.
     [Fact]
     public async Task DeleteAsync_GroupWithStudents_DeletesStudentsLogically()
     {
@@ -120,6 +124,7 @@ public class StudentServiceTests
         Assert.Equal(400, (await students.CreateAsync(StudentData(group.GroupId), Ct)).Status);
     }
 
+    // Проверяет, что нельзя создать две группы с одинаковым названием.
     [Fact]
     public async Task CreateAsync_DuplicateGroup_ReturnsConflict()
     {
@@ -131,6 +136,7 @@ public class StudentServiceTests
         Assert.Single(await ctx.Groups.ToArrayAsync(Ct));
     }
 
+    // Проверяет, что группа не создаётся, если указанной специальности не существует.
     [Fact]
     public async Task CreateAsync_UnknownSpeciality_ReturnsBadRequest()
     {
@@ -140,6 +146,7 @@ public class StudentServiceTests
         Assert.Empty(await ctx.Groups.ToArrayAsync(Ct));
     }
 
+    // Проверяет, что поиск групп одновременно учитывает специальность и курс.
     [Fact]
     public async Task GetGroupsAsync_SpecialityAndCourse_FiltersBoth()
     {
@@ -154,6 +161,7 @@ public class StudentServiceTests
         Assert.Equal(expected.GroupId, result.GroupId);
     }
 
+    // Проверяет создание, поиск и изменение специальности, а также запрет повторного использования её кода.
     [Fact]
     public async Task SpecialityService_CreateFilterUpdateAndRejectDuplicateCode()
     {
@@ -168,6 +176,7 @@ public class StudentServiceTests
         Assert.Equal(input.Title, Assert.Single(await service.GetAsync(new() { Code = input.Code }, Ct)).Title);
     }
 
+    // Проверяет добавление нескольких оценок, изменение выбранной оценки и правильность вычисления среднего балла.
     [Fact]
     public async Task SaveAndUpdateGradeAsync_MultipleGrades_UpdatesByIdAndCalculatesAverage()
     {
@@ -200,6 +209,7 @@ public class StudentServiceTests
         Assert.Null((await service.GetAverageAsync(new() { Course = 3 }, Ct)).Average);
     }
 
+    // Проверяет, что оценки по удалённой дисциплине сохраняются в базе, но не выдаются, а новые оценки поставить нельзя.
     [Fact]
     public async Task SaveGradeAsync_DeletedDiscipline_ExcludesGradeAndRejectsNewGrade()
     {

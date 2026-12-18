@@ -20,6 +20,7 @@ public class ExceptionMiddlewareTests
         public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
     }
 
+    // Проверяет, что при ошибке возвращается JSON с кодом 500, а в рабочем режиме подробности ошибки скрываются.
     [Theory]
     [InlineData("Development", "test message", 1)]
     [InlineData("Production", "Internal server error.", 0)]
@@ -45,6 +46,7 @@ public class ExceptionMiddlewareTests
         Assert.Equal(JsonValueKind.Null, json.RootElement.GetProperty("data").ValueKind);
     }
 
+    // Проверяет, что при успешном выполнении запроса обработчик не изменяет ответ.
     [Fact]
     public async Task Invoke_Success_PreservesResponse()
     {

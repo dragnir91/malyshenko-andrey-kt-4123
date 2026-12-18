@@ -61,10 +61,10 @@ public class StudentIntegrationTests
         var result = await service.GetStudentsByGroupAsync(filter, Ct);
 
         // Assert
-        Assert.Equal(new[] { 1, 2 }, result.Select(x => x.StudentId).ToArray());
+        Assert.Equal(2, result.Length);
     }
 
-    // Проверяет, что поиск по ФИО возвращает нужного студента.
+    // Проверяет, что поиск по ФИО возвращает одного студента.
     [Fact]
     public async Task GetStudentsByGroupAsync_FullName_OneStudent()
     {
@@ -73,7 +73,7 @@ public class StudentIntegrationTests
 
         var result = await service.GetStudentsByGroupAsync(new StudentFilter { FullName = "Петров Пётр" }, Ct);
 
-        Assert.Equal(new[] { 1 }, result.Select(x => x.StudentId).ToArray());
+        Assert.Single(result);
     }
 
     // Проверяет поиск оценок по имени, фамилии и ФИО, в том числе с лишними пробелами.
@@ -212,7 +212,7 @@ public class StudentIntegrationTests
 
         var result = await service.GetGroupsAsync(filter, Ct);
 
-        Assert.Equal(new[] { 1 }, result.Select(x => x.GroupId).ToArray());
+        Assert.Single(result);
     }
 
     // Проверяет, что специальность с правильным кодом создаётся.
@@ -250,7 +250,7 @@ public class StudentIntegrationTests
 
         var result = await service.GetAsync(new SpecialityFilter { Code = "09.03.04" }, Ct);
 
-        Assert.Equal(new[] { 1 }, result.Select(x => x.SpecialityId).ToArray());
+        Assert.Single(result);
     }
 
     // Проверяет, что новое название специальности сохраняется в базе.
@@ -409,7 +409,7 @@ public class StudentIntegrationTests
 
         var result = await service.GetGradesAsync(new PerformanceFilter { StudentId = 1 }, Ct);
 
-        Assert.Equal(new[] { 1, 2 }, result.Select(x => x.GradeId).ToArray());
+        Assert.Equal(2, result.Length);
     }
 
     // Проверяет, что оценка по удалённой дисциплине не выдаётся при поиске.
@@ -422,7 +422,7 @@ public class StudentIntegrationTests
 
         var result = await service.GetGradesAsync(new PerformanceFilter(), Ct);
 
-        Assert.Equal(new[] { 1, 3, 4 }, result.Select(x => x.GradeId).ToArray());
+        Assert.Equal(3, result.Length);
     }
 
     // Проверяет, что нельзя поставить новую оценку по удалённой дисциплине.

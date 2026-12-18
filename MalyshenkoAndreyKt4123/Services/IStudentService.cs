@@ -8,6 +8,7 @@ namespace MalyshenkoAndreyKt4123.Services;
 public interface IStudentService
 {
     Task<StudentDto[]> GetStudentsByGroupAsync(StudentFilter filter, CancellationToken ct);
+    Task<StudentGradesDto[]> GetGradesByNameAsync(string fullName, CancellationToken ct);
     Task<ServiceResult<StudentDto>> CreateAsync(StudentInput input, CancellationToken ct);
     Task<ServiceResult<StudentDto>> UpdateAsync(int id, StudentInput input, CancellationToken ct);
     Task<ServiceResult<StudentDto>> DeleteAsync(int id, CancellationToken ct);
@@ -29,6 +30,25 @@ public class StudentService(StudentDbContext db) : IStudentService
         if (filter.IsDeleted is bool deleted) query = query.Where(x => x.IsDeleted == deleted);
         return await query.OrderBy(x => x.StudentId).Select(x =>
             new StudentDto(x.StudentId, x.FirstName, x.LastName, x.GroupId, x.Group.Name, x.IsDeleted)).ToArrayAsync(ct);
+    }
+
+    public async Task<StudentGradesDto[]> GetGradesByNameAsync(string fullName, CancellationToken ct)
+    {
+        var name = string.Join(' ', fullName.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .ToLowerInvariant();
+        if (name.Length == 0) return [];
+
+        return await db.Students.AsNoTracking()
+            .Where(x => !x.IsDeleted && !x.Group.IsDeleted)
+            .Where(x => (x.LastName + " " + x.FirstName).ToLower().Contains(name)
+                || (x.FirstName + " " + x.LastName).ToLower().Contains(name))
+            .OrderBy(x => x.StudentId)
+            .Select(x => new StudentGradesDto(x.StudentId, x.FirstName, x.LastName, x.GroupId, x.Group.Name,
+                x.Grades.Where(g => !g.Discipline.IsDeleted)
+                    .OrderBy(g => g.GradeId)
+                    .Select(g => new StudentGradeDto(g.GradeId, g.Value, g.DisciplineId, g.Discipline.Name))
+                    .ToArray()))
+            .ToArrayAsync(ct);
     }
 
     public async Task<ServiceResult<StudentDto>> CreateAsync(StudentInput input, CancellationToken ct)

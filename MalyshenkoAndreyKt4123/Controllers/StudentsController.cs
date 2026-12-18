@@ -11,6 +11,10 @@ public class StudentsController(IStudentService service) : ServiceControllerBase
     [HttpPost("filter")]
     public Task<StudentDto[]> GetStudents(StudentFilter filter, CancellationToken ct) => service.GetStudentsByGroupAsync(filter, ct);
 
+    [HttpPost("getGrades")]
+    public Task<StudentGradesDto[]> GetGrades(StudentGradesFilter filter, CancellationToken ct) =>
+        service.GetGradesByNameAsync(filter.FullName, ct);
+
     [HttpPost]
     public async Task<ActionResult<StudentDto>> Create(StudentInput input, CancellationToken ct) => ToActionResult(await service.CreateAsync(input, ct));
 

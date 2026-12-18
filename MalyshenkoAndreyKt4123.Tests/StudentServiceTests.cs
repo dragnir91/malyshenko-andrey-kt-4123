@@ -24,7 +24,7 @@ public class StudentServiceTests
 
     // Проверяет, что поиск по названию группы возвращает только её студентов, а поиск по ФИО находит нужного студента.
     [Fact]
-    public async Task GetStudentsByGroupAsync_GroupName_ReturnsTwoStudents()
+    public async Task GetStudentsByGroupAsync_KT4123_TwoObjects()
     {
         await using var ctx = NewContext();
         var sid = await SpecialityId(ctx);
@@ -45,7 +45,7 @@ public class StudentServiceTests
 
     // Проверяет, что по имени, фамилии или ФИО возвращаются все соответствующие оценки независимо от регистра и лишних пробелов.
     [Fact]
-    public async Task GetGradesByNameAsync_ReturnsAllMatchesAndTheirGrades()
+    public async Task GetGradesByNameAsync_PetrovAndPyotr_AllMatchingGrades()
     {
         await using var ctx = NewContext();
         var sid = await SpecialityId(ctx);
@@ -74,7 +74,7 @@ public class StudentServiceTests
 
     // Проверяет, что оценки удалённых студентов, групп и дисциплин не попадают в результат поиска.
     [Fact]
-    public async Task GetGradesByNameAsync_ExcludesLogicallyDeletedEntities()
+    public async Task GetGradesByNameAsync_PetrovWithDeletedEntities_OneGrade5()
     {
         await using var ctx = NewContext();
         var sid = await SpecialityId(ctx);
@@ -103,7 +103,7 @@ public class StudentServiceTests
 
     // Проверяет, что при удалении группы её студенты помечаются удалёнными, но сохраняются в базе данных.
     [Fact]
-    public async Task DeleteAsync_GroupWithStudents_DeletesStudentsLogically()
+    public async Task DeleteAsync_KT4123_StudentsMarkedDeleted()
     {
         await using var ctx = NewContext();
         var sid = await SpecialityId(ctx);
@@ -126,7 +126,7 @@ public class StudentServiceTests
 
     // Проверяет, что нельзя создать две группы с одинаковым названием.
     [Fact]
-    public async Task CreateAsync_DuplicateGroup_ReturnsConflict()
+    public async Task CreateAsync_KT4123Twice_Conflict409()
     {
         await using var ctx = NewContext();
         var sid = await SpecialityId(ctx);
@@ -138,7 +138,7 @@ public class StudentServiceTests
 
     // Проверяет, что группа не создаётся, если указанной специальности не существует.
     [Fact]
-    public async Task CreateAsync_UnknownSpeciality_ReturnsBadRequest()
+    public async Task CreateAsync_Speciality999_BadRequest400()
     {
         await using var ctx = NewContext();
         var groups = new GroupService(ctx);
@@ -148,7 +148,7 @@ public class StudentServiceTests
 
     // Проверяет, что поиск групп одновременно учитывает специальность и курс.
     [Fact]
-    public async Task GetGroupsAsync_SpecialityAndCourse_FiltersBoth()
+    public async Task GetGroupsAsync_Code090301Course4_OneObject()
     {
         await using var ctx = NewContext();
         var a = await SpecialityId(ctx);
@@ -163,7 +163,7 @@ public class StudentServiceTests
 
     // Проверяет создание, поиск и изменение специальности, а также запрет повторного использования её кода.
     [Fact]
-    public async Task SpecialityService_CreateFilterUpdateAndRejectDuplicateCode()
+    public async Task CreateAsync_Code090301Twice_Conflict409AndTitleUpdated()
     {
         await using var ctx = NewContext();
         var service = new SpecialityService(ctx);
@@ -178,7 +178,7 @@ public class StudentServiceTests
 
     // Проверяет добавление нескольких оценок, изменение выбранной оценки и правильность вычисления среднего балла.
     [Fact]
-    public async Task SaveAndUpdateGradeAsync_MultipleGrades_UpdatesByIdAndCalculatesAverage()
+    public async Task SaveGradeAsync_Grades5And3And2_UpdatedGrade4AndAverage3()
     {
         await using var ctx = NewContext();
         var sid = await SpecialityId(ctx);
@@ -211,7 +211,7 @@ public class StudentServiceTests
 
     // Проверяет, что оценки по удалённой дисциплине сохраняются в базе, но не выдаются, а новые оценки поставить нельзя.
     [Fact]
-    public async Task SaveGradeAsync_DeletedDiscipline_ExcludesGradeAndRejectsNewGrade()
+    public async Task SaveGradeAsync_DeletedHistory_BadRequest400AndNoGrades()
     {
         await using var ctx = NewContext();
         var sid = await SpecialityId(ctx);

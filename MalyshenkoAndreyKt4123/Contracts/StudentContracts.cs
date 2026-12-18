@@ -99,8 +99,6 @@ public class GradeInput
 public record SpecialityDto(int SpecialityId, string Title, string Code);
 public record GroupDto(int GroupId, string Name, int Course, int SpecialityId, bool IsDeleted);
 public record StudentDto(int StudentId, string FirstName, string LastName, int GroupId, string GroupName, bool IsDeleted);
-public record StudentGradesDto(int StudentId, string FirstName, string LastName, int GroupId, string GroupName, StudentGradeDto[] Grades);
-public record StudentGradeDto(int GradeId, int Value, int DisciplineId, string DisciplineName);
 public record DisciplineDto(int DisciplineId, string Name, bool IsDeleted);
 public record GradeDto(int GradeId, int Value, int StudentId, int DisciplineId);
 public record AverageGradeDto(int Count, double? Average);

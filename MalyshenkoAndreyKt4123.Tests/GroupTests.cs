@@ -3,7 +3,7 @@ using Xunit;
 
 namespace MalyshenkoAndreyKt4123.Tests;
 
-public class GroupNameTests
+public class GroupTests
 {
     // Проверяет, что названия групп с допустимым форматом принимаются.
     [Theory]
